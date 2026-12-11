@@ -198,7 +198,6 @@ const PROFILE = {
   location: 'Kosgama, Sri Lanka',
   github: 'https://github.com/ravindu-n',
   linkedin: 'https://www.linkedin.com/in/ravindu-naveen-0a364b312/',
-  avatar: '/profile.jpg',
   cvUrl: '/Ravindu_Naveen_CV.pdf',
 };
 
@@ -301,7 +300,7 @@ const PROJECTS = [
       'End-to-end registry & approval workflow automation',
     ],
     tech: ['Python', 'Machine Learning', 'JavaScript', 'HTML/CSS', 'Pytest'],
-    github: 'https://github.com/ravindu-n/VMAR',
+
     icon: Cpu,
   },
   {
@@ -382,10 +381,10 @@ const EXPERIENCE = [
   {
     role: 'IT Department (Head Office)',
     company: 'Pussalla Meat Producers (Pvt) Ltd',
-    period: 'Present',
+    period: 'July 2026 – Present',
     current: true,
     summary:
-      'Managing dual-track software and hardware IT operations at Head Office, supporting enterprise systems, networking, peripherals, and technical troubleshooting.',
+      'I troubleshoot software, hardware and network issues for Head Office staff and support the enterprise systems and peripherals they use each day.',
     tags: [
       'Enterprise Systems Support',
       'Hardware & Networking',
@@ -458,7 +457,7 @@ function PortfolioApp() {
 
   // Smooth scrolling helper to top of page
   const scrollToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   // Smooth scrolling helper that accounts for fixed navbar height
@@ -468,7 +467,7 @@ function PortfolioApp() {
     if (element) {
       const yOffset = -80;
       const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      window.scrollTo({ top: y, behavior: 'auto' });
     }
   }, []);
 
@@ -510,9 +509,7 @@ function PortfolioApp() {
   // Copy email helper with graceful fallback
   const handleCopyEmail = async () => {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(PROFILE.email);
-      }
+      await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
       setToast({
         type: 'success',
@@ -579,6 +576,7 @@ function PortfolioApp() {
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
+      document.getElementById(Object.keys(errors)[0])?.focus();
       return;
     }
 
@@ -599,7 +597,7 @@ function PortfolioApp() {
           }),
         });
         const result = await response.json();
-        if (!result.success) throw new Error(result.message);
+        if (!response.ok || !result.success) throw new Error(result.message);
       } else {
         // Fallback: Open sender's mail client directly with recipient & pre-filled content
         const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
@@ -608,13 +606,15 @@ function PortfolioApp() {
           `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
         )}`;
         window.location.href = mailtoUrl;
+        setToast({ type: 'info', title: 'Finish in your email app', message: 'Send the prepared draft from your email app to complete your message.' });
+        return;
       }
 
       setFormData({ name: '', email: '', subject: '', message: '' });
       setFormErrors({});
       setToast({
         type: 'success',
-        title: 'Message Sent Successfully',
+        title: 'Message submitted',
         message:
           'Thank you for reaching out! Ravindu will get back to you shortly.',
       });
@@ -651,6 +651,11 @@ function PortfolioApp() {
       {/* Inline animation & subtle grid helpers for the living wallpaper */}
       <style>{`
         html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation: none !important; transition: none !important; }
+          .water-bubble { display: none; }
+        }
         @keyframes aurora1 {
           0%, 100% { transform: translate(0px, 0px) scale(1); }
           33% { transform: translate(70px, -50px) scale(1.15); }
@@ -921,13 +926,12 @@ function PortfolioApp() {
             <div className="p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
               {/* Status Icon Badge */}
               <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md ${
-                  toast.type === 'success'
-                    ? 'bg-gradient-to-tr from-emerald-400 via-teal-500 to-cyan-500 text-white shadow-emerald-500/30'
-                    : toast.type === 'error'
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md ${toast.type === 'success'
+                  ? 'bg-gradient-to-tr from-emerald-400 via-teal-500 to-cyan-500 text-white shadow-emerald-500/30'
+                  : toast.type === 'error'
                     ? 'bg-gradient-to-tr from-rose-500 via-red-500 to-orange-500 text-white shadow-rose-500/30'
                     : 'bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-500 text-white shadow-cyan-500/30'
-                }`}
+                  }`}
               >
                 {toast.type === 'success' && <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />}
                 {toast.type === 'error' && <AlertCircle className="w-6 h-6 stroke-[2.5]" />}
@@ -940,12 +944,6 @@ function PortfolioApp() {
                   <h4 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
                     {toast.title}
                   </h4>
-                  {toast.type === 'success' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
-                      Direct to Inbox
-                    </span>
-                  )}
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {toast.message}
@@ -966,13 +964,12 @@ function PortfolioApp() {
             {/* Countdown Progress Bar */}
             <div className="h-1 w-full bg-slate-100 overflow-hidden">
               <div
-                className={`h-full animate-toast-progress ${
-                  toast.type === 'success'
-                    ? 'bg-gradient-to-r from-emerald-400 via-cyan-500 to-blue-600'
-                    : toast.type === 'error'
+                className={`h-full animate-toast-progress ${toast.type === 'success'
+                  ? 'bg-gradient-to-r from-emerald-400 via-cyan-500 to-blue-600'
+                  : toast.type === 'error'
                     ? 'bg-gradient-to-r from-rose-500 to-orange-500'
                     : 'bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600'
-                }`}
+                  }`}
               />
             </div>
           </div>
@@ -986,11 +983,12 @@ function PortfolioApp() {
         type="button"
         onClick={scrollToTop}
         aria-label="Scroll to top of page"
-        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-cyan-400/50 bg-white/95 backdrop-blur-xl shadow-xl shadow-cyan-500/20 text-cyan-700 hover:text-white hover:bg-gradient-to-tr hover:from-cyan-500 hover:via-blue-600 hover:to-indigo-600 hover:border-transparent hover:shadow-cyan-500/40 hover:scale-110 active:scale-95 transition-all duration-300 group flex items-center justify-center ${
-          showScrollTop
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 translate-y-8 pointer-events-none'
-        }`}
+        tabIndex={showScrollTop ? 0 : -1}
+        aria-hidden={!showScrollTop}
+        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-cyan-400/50 bg-white/95 backdrop-blur-xl shadow-xl shadow-cyan-500/20 text-cyan-700 hover:text-white hover:bg-gradient-to-tr hover:from-cyan-500 hover:via-blue-600 hover:to-indigo-600 hover:border-transparent hover:shadow-cyan-500/40 hover:scale-110 active:scale-95 transition-all duration-300 group flex items-center justify-center ${showScrollTop
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 translate-y-8 pointer-events-none'
+          }`}
       >
         {/* Radiant Ambient Glow on hover */}
         <span
@@ -1010,14 +1008,14 @@ function PortfolioApp() {
           {/* Brand Logo with Profile Photo Thumbnail */}
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={scrollToTop}
             className="flex items-center gap-2 sm:gap-2.5 group focus:outline-none min-w-0"
           >
             <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full p-0.5 bg-gradient-to-tr from-cyan-400 via-blue-500 to-indigo-600 shadow-md shadow-cyan-500/25 group-hover:scale-105 transition-transform shrink-0">
               <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 flex items-center justify-center">
                 <img
-                  src={PROFILE.avatar}
-                  alt={PROFILE.name}
+                  src="/portrait-112.webp"
+                  alt=""
                   style={{ objectPosition: '50% 16%' }}
                   className="w-full h-full object-cover scale-[1.38] origin-[50%_20%]"
                   onError={(e) => {
@@ -1046,11 +1044,10 @@ function PortfolioApp() {
                   key={link.id}
                   type="button"
                   onClick={() => scrollToSection(link.id)}
-                  className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive
-                      ? 'text-cyan-700 bg-cyan-50 font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                  }`}
+                  className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${isActive
+                    ? 'text-cyan-700 bg-cyan-50 font-semibold'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                    }`}
                 >
                   {link.label}
                 </button>
@@ -1082,6 +1079,8 @@ function PortfolioApp() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
               className="md:hidden p-2 rounded-xl border border-slate-200 bg-white/80 text-slate-800 shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -1091,17 +1090,16 @@ function PortfolioApp() {
 
         {/* Mobile Dropdown Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1">
+          <div id="mobile-navigation" className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1">
             {NAV_LINKS.map((link) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSection(link.id)}
-                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                  activeSection === link.id
-                    ? 'bg-cyan-50 text-cyan-700 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
+                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeSection === link.id
+                  ? 'bg-cyan-50 text-cyan-700 font-semibold'
+                  : 'text-slate-700 hover:bg-slate-100'
+                  }`}
               >
                 {link.label}
               </button>
@@ -1233,7 +1231,9 @@ function PortfolioApp() {
                     <div className="w-full h-full rounded-full p-1 sm:p-1.5 bg-white/90 backdrop-blur-xl border-2 border-white/90 shadow-inner flex items-center justify-center overflow-hidden">
                       <div className="w-full h-full rounded-full overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 relative">
                         <img
-                          src={PROFILE.avatar}
+                          src="/portrait-384.webp"
+                          srcSet="/portrait-384.webp 384w, /portrait-896.webp 896w"
+                          sizes="(min-width: 1024px) 480px, (min-width: 640px) 390px, 300px"
                           alt={PROFILE.name}
                           style={{ objectPosition: '50% 16%' }}
                           className="w-full h-full object-cover scale-[1.38] origin-[50%_20%] transition-transform duration-500 group-hover:scale-[1.45]"
@@ -1392,8 +1392,8 @@ function PortfolioApp() {
                   category.accent === 'cyan'
                     ? 'bg-cyan-50 text-cyan-700 border-cyan-200'
                     : category.accent === 'indigo'
-                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                    : 'bg-blue-50 text-blue-700 border-blue-200';
+                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                      : 'bg-blue-50 text-blue-700 border-blue-200';
 
                 return (
                   <div
@@ -1452,7 +1452,7 @@ function PortfolioApp() {
               {/* Interactive Category Filter Pills */}
               <div
                 className="flex flex-wrap gap-2"
-                role="tablist"
+                role="group"
                 aria-label="Filter projects by category"
               >
                 {PROJECT_CATEGORIES.map((category) => {
@@ -1461,22 +1461,19 @@ function PortfolioApp() {
                     <button
                       key={category}
                       type="button"
-                      role="tab"
-                      aria-selected={isSelected}
+                      aria-pressed={isSelected}
                       onClick={() => setActiveCategory(category)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
-                        isSelected
-                          ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
-                          : 'bg-white/85 border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${isSelected
+                        ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
+                        : 'bg-white/85 border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
+                        }`}
                     >
                       <span>{category}</span>
                       <span
-                        className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
+                        className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono ${isSelected
+                          ? 'bg-white/20 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                          }`}
                       >
                         {getCategoryCount(category)}
                       </span>
@@ -1495,22 +1492,20 @@ function PortfolioApp() {
                 return (
                   <article
                     key={project.id}
-                    className={`group relative rounded-2xl border p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                      isFlagship
-                        ? 'md:col-span-2 lg:col-span-3 bg-gradient-to-br from-white/95 via-cyan-50/40 to-indigo-50/40 border-cyan-300/80 shadow-md hover:shadow-xl hover:shadow-cyan-500/15 backdrop-blur-xl'
-                        : theme.card
-                    }`}
+                    className={`group relative rounded-2xl border p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${isFlagship
+                      ? 'md:col-span-2 lg:col-span-3 bg-gradient-to-br from-white/95 via-cyan-50/40 to-indigo-50/40 border-cyan-300/80 shadow-md hover:shadow-xl hover:shadow-cyan-500/15 backdrop-blur-xl'
+                      : theme.card
+                      }`}
                   >
                     <div>
                       {/* Card Header Row */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2.5">
                           <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-                              isFlagship
-                                ? 'bg-gradient-to-br from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
-                                : 'bg-slate-100 text-cyan-700 border-slate-200'
-                            }`}
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center border ${isFlagship
+                              ? 'bg-gradient-to-br from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
+                              : 'bg-slate-100 text-cyan-700 border-slate-200'
+                              }`}
                           >
                             <Icon className="w-5 h-5" />
                           </div>
@@ -1532,9 +1527,8 @@ function PortfolioApp() {
 
                       {/* Title & Description */}
                       <h3
-                        className={`font-bold tracking-tight group-hover:text-cyan-400 transition-colors ${
-                          isFlagship ? 'text-xl sm:text-2xl' : 'text-lg'
-                        } ${theme.heading}`}
+                        className={`font-bold tracking-tight group-hover:text-cyan-400 transition-colors ${isFlagship ? 'text-xl sm:text-2xl' : 'text-lg'
+                          } ${theme.heading}`}
                       >
                         {project.title}
                       </h3>
@@ -1572,16 +1566,27 @@ function PortfolioApp() {
                         ))}
                       </div>
 
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold transition-colors text-slate-900 hover:text-cyan-700"
-                      >
-                        <Github className="w-4 h-4" />
-                        <span>View on GitHub</span>
-                        <ExternalLink className="w-3.5 h-3.5 opacity-75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </a>
+                      {project.github ? (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-sm font-semibold transition-colors text-slate-900 hover:text-cyan-700"
+                        >
+                          <Github className="w-4 h-4" />
+                          <span>View on GitHub</span>
+                          <ExternalLink className="w-3.5 h-3.5 opacity-75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </a>
+                      ) : (
+                        <details className="rounded-xl border border-cyan-200 bg-white/90 px-4 py-3">
+                          <summary className="cursor-pointer text-sm font-semibold text-cyan-800">Explore the VMAR workflow</summary>
+                          <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
+                            <p><strong>Problem.</strong> A vehicle modification request needs an approval decision and a corresponding registry record.</p>
+                            <p><strong>Workflow.</strong> VMAR brings the modification request, approval process and vehicle registry into one application.</p>
+                            <p><strong>Implementation.</strong> The project separates the JavaScript interface, Python backend and machine learning module. Pytest runs automated checks and tracks test coverage.</p>
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </article>
                 );
@@ -1612,11 +1617,10 @@ function PortfolioApp() {
                 <div key={item.company} className="relative pl-10 sm:pl-16">
                   {/* Timeline Node */}
                   <div
-                    className={`absolute left-1.5 sm:left-3.5 top-6 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center ${
-                      item.current
-                        ? 'bg-cyan-500 border-cyan-300 shadow-lg shadow-cyan-500/40'
-                        : 'bg-white border-slate-400'
-                    }`}
+                    className={`absolute left-1.5 sm:left-3.5 top-6 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center ${item.current
+                      ? 'bg-cyan-500 border-cyan-300 shadow-lg shadow-cyan-500/40'
+                      : 'bg-white border-slate-400'
+                      }`}
                   >
                     {item.current && <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white" />}
                   </div>
@@ -1630,11 +1634,10 @@ function PortfolioApp() {
                         <p className="text-sm font-semibold text-cyan-600">{item.role}</p>
                       </div>
                       <span
-                        className={`inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-mono font-medium border ${
-                          item.current
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                            : theme.pill
-                        }`}
+                        className={`inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-mono font-medium border ${item.current
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : theme.pill
+                          }`}
                       >
                         {item.period}
                       </span>
@@ -1679,31 +1682,28 @@ function PortfolioApp() {
               {EDUCATION.map((edu, index) => (
                 <div
                   key={edu.degree}
-                  className={`rounded-2xl border p-6 flex flex-col justify-between transition-all ${
-                    index === 0
-                      ? 'bg-gradient-to-b from-white to-cyan-50/40 border-cyan-300/80 shadow-sm'
-                      : theme.card
-                  }`}
+                  className={`rounded-2xl border p-6 flex flex-col justify-between transition-all ${index === 0
+                    ? 'bg-gradient-to-b from-white to-cyan-50/40 border-cyan-300/80 shadow-sm'
+                    : theme.card
+                    }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-                          index === 0
-                            ? 'bg-cyan-50 text-cyan-700 border-cyan-200'
-                            : 'bg-indigo-50 text-indigo-600 border-indigo-200'
-                        }`}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center border ${index === 0
+                          ? 'bg-cyan-50 text-cyan-700 border-cyan-200'
+                          : 'bg-indigo-50 text-indigo-600 border-indigo-200'
+                          }`}
                       >
                         <GraduationCap className="w-5 h-5" />
                       </div>
 
                       {edu.highlight && (
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                            index === 0
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
-                              : theme.pill
-                          }`}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${index === 0
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : theme.pill
+                            }`}
                         >
                           {edu.highlight}
                         </span>
@@ -1858,16 +1858,18 @@ function PortfolioApp() {
                       <input
                         id="name"
                         name="name"
+                        required
+                        aria-invalid={Boolean(formErrors.name)}
+                        aria-describedby={formErrors.name ? 'name-error' : undefined}
                         type="text"
                         value={formData.name}
                         onChange={handleInputChange}
                         placeholder="e.g. Kasun Perera"
-                        className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${
-                          formErrors.name ? 'border-rose-500' : ''
-                        }`}
+                        className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${formErrors.name ? 'border-rose-500' : ''
+                          }`}
                       />
                       {formErrors.name && (
-                        <p className="mt-1.5 text-xs text-rose-400">{formErrors.name}</p>
+                        <p id="name-error" className="mt-1.5 text-xs text-rose-700">{formErrors.name}</p>
                       )}
                     </div>
 
@@ -1881,16 +1883,18 @@ function PortfolioApp() {
                       <input
                         id="email"
                         name="email"
+                        required
+                        aria-invalid={Boolean(formErrors.email)}
+                        aria-describedby={formErrors.email ? 'email-error' : undefined}
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder="you@company.com"
-                        className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${
-                          formErrors.email ? 'border-rose-500' : ''
-                        }`}
+                        className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${formErrors.email ? 'border-rose-500' : ''
+                          }`}
                       />
                       {formErrors.email && (
-                        <p className="mt-1.5 text-xs text-rose-400">{formErrors.email}</p>
+                        <p id="email-error" className="mt-1.5 text-xs text-rose-700">{formErrors.email}</p>
                       )}
                     </div>
                   </div>
@@ -1905,16 +1909,18 @@ function PortfolioApp() {
                     <input
                       id="subject"
                       name="subject"
+                      required
+                      aria-invalid={Boolean(formErrors.subject)}
+                      aria-describedby={formErrors.subject ? 'subject-error' : undefined}
                       type="text"
                       value={formData.subject}
                       onChange={handleInputChange}
                       placeholder="Software Engineering Opportunity / Project Inquiry"
-                      className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${
-                        formErrors.subject ? 'border-rose-500' : ''
-                      }`}
+                      className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 transition-all ${theme.input} ${formErrors.subject ? 'border-rose-500' : ''
+                        }`}
                     />
                     {formErrors.subject && (
-                      <p className="mt-1.5 text-xs text-rose-400">{formErrors.subject}</p>
+                      <p id="subject-error" className="mt-1.5 text-xs text-rose-700">{formErrors.subject}</p>
                     )}
                   </div>
 
@@ -1928,16 +1934,18 @@ function PortfolioApp() {
                     <textarea
                       id="message"
                       name="message"
+                      required
+                      aria-invalid={Boolean(formErrors.message)}
+                      aria-describedby={formErrors.message ? 'message-error' : undefined}
                       rows={4}
                       value={formData.message}
                       onChange={handleInputChange}
                       placeholder="Tell me about the role, team, or project..."
-                      className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 resize-y transition-all ${theme.input} ${
-                        formErrors.message ? 'border-rose-500' : ''
-                      }`}
+                      className={`w-full px-4 py-3 rounded-xl border text-base sm:text-sm outline-none focus:ring-2 resize-y transition-all ${theme.input} ${formErrors.message ? 'border-rose-500' : ''
+                        }`}
                     />
                     {formErrors.message && (
-                      <p className="mt-1.5 text-xs text-rose-400">{formErrors.message}</p>
+                      <p id="message-error" className="mt-1.5 text-xs text-rose-700">{formErrors.message}</p>
                     )}
                   </div>
 

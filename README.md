@@ -16,10 +16,10 @@ A modern, high-performance personal software engineering portfolio built with **
 
 - **Living Wallpaper & Aurora Dynamics**: Ambient glowing mesh with 43 realistic 3D translucent water bubbles rising with organic sway and negative initial delays.
 - **Executive Circular Portrait Avatar**: Frosted glass border, multi-tier cyan-indigo gradient glow rings, with responsive mobile framing.
-- **Interactive Projects Showcase**: Categorized filter tabs (All, Full-Stack & Web, Enterprise & Desktop, Mobile) featuring flagship architecture highlights and direct GitHub links.
+- **Interactive Projects Showcase**: Categorized filter tabs (All, Full-Stack & Web, Enterprise & Desktop, Mobile) featuring an expandable VMAR project overview and direct GitHub links for six projects.
 - **Technical Skills Matrix**: Curated skill domains spanning Languages & Backend, Frontend & Mobile, Databases, ML & Enterprise IT Operations.
 - **Direct Contact Form**: Seamless API integration powered by **Web3Forms** delivering visitor messages straight to email inbox without opening third-party mail clients.
-- **Executive Confirmation Toast**: Floating glassmorphic notification with 3D gradient status badge, "Direct to Inbox" verified pulse, and 5-second countdown progress bar.
+- **Executive Confirmation Toast**: Floating glassmorphic notification with separate clipboard and contact-form confirmations and a 5-second countdown progress bar.
 - **One-Click Smooth Scroll to Top**: Context-aware floating glass action button that appears on scroll and smoothly glides to the top.
 - **Curriculum Vitae Download**: Instant one-click PDF CV download integrated across the Hero section, Header, Mobile Drawer, and About Me section.
 - **100% Mobile Responsive**: Tailored layout for all screen sizes (iPhone SE, modern smartphones, tablets, laptops, and ultra-wide desktop monitors).
