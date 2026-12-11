@@ -6,7 +6,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 
-A modern, high-performance personal software engineering portfolio built with **React 18**, **TypeScript**, **Tailwind CSS**, and **Vite**. Features an iridescent **Living Wallpaper** with 43 realistic 3D floating water bubbles, frosted glassmorphism UI, executive circular portrait framing, and direct email delivery via **Web3Forms**.
+A modern, high-performance personal software engineering portfolio built with **React 18**, **TypeScript**, **Tailwind CSS**, and **Vite**. Features an iridescent **Living Wallpaper** with 43 realistic 3D floating water bubbles, frosted glassmorphism UI, executive circular portrait framing, and direct email delivery via **FormSubmit**.
 
 🔗 **Live Website**: [https://ravindu-portfolio-psi.vercel.app](https://ravindu-portfolio-psi.vercel.app)
 
@@ -18,7 +18,7 @@ A modern, high-performance personal software engineering portfolio built with **
 - **Executive Circular Portrait Avatar**: Frosted glass border, multi-tier cyan-indigo gradient glow rings, with responsive mobile framing.
 - **Interactive Projects Showcase**: Categorized filter tabs (All, Full-Stack & Web, Enterprise & Desktop, Mobile) featuring an expandable VMAR project overview and direct GitHub links for six projects.
 - **Technical Skills Matrix**: Curated skill domains spanning Languages & Backend, Frontend & Mobile, Databases, ML & Enterprise IT Operations.
-- **Direct Contact Form**: Seamless API integration powered by **Web3Forms** delivering visitor messages straight to email inbox without opening third-party mail clients.
+- **Direct Contact Form**: Visitor messages are submitted through **FormSubmit**. The recipient must activate the form using the confirmation email from FormSubmit before email delivery begins.
 - **Executive Confirmation Toast**: Floating glassmorphic notification with separate clipboard and contact-form confirmations and a 5-second countdown progress bar.
 - **One-Click Smooth Scroll to Top**: Context-aware floating glass action button that appears on scroll and smoothly glides to the top.
 - **Curriculum Vitae Download**: Instant one-click PDF CV download integrated across the Hero section, Header, Mobile Drawer, and About Me section.
@@ -34,7 +34,7 @@ A modern, high-performance personal software engineering portfolio built with **
 | **Styling & Design** | Tailwind CSS 3, Glassmorphism, CSS Custom Keyframes |
 | **Build Tool & Bundler** | Vite 5 (Lightning-fast HMR & optimized production chunking) |
 | **Iconography** | Lucide React |
-| **Email Delivery API** | Web3Forms RESTful API Integration |
+| **Email Delivery API** | FormSubmit AJAX API |
 | **Deployment & Hosting** | Vercel Edge Network (Global CDN, Automated CI/CD from GitHub) |
 
 ---

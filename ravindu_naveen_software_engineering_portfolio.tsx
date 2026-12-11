@@ -124,9 +124,6 @@ class PortfolioErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundary
 // PORTFOLIO DATA CONSTANTS
 // Centralized profile, skills, projects, experience, and education data.
 // ============================================================================
-// Free Web3Forms Access Key (https://web3forms.com/). Automatically delivers messages straight to ravindunaveen123@gmail.com.
-const WEB3FORMS_ACCESS_KEY: string = '25a63dd4-bfbf-4bbc-9f5b-3239d0ed612b';
-
 // Floating Water Bubbles Data for Living Wallpaper (Background Layer)
 const WATER_BUBBLES = [
   { id: 1, size: 36, left: '3%', duration: 15, delay: -2, alt: false },
@@ -589,9 +586,8 @@ function PortfolioApp() {
 
     try {
       const fields = new FormData(e.currentTarget);
-      fields.set('access_key', WEB3FORMS_ACCESS_KEY);
-      fields.set('from_name', 'Portfolio Contact Form');
-      const response = await fetch('https://api.web3forms.com/submit', {
+      fields.set('_subject', formData.subject.trim());
+      const response = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: fields,
@@ -603,7 +599,11 @@ function PortfolioApp() {
         return;
       }
       const result = await response.json();
-      if (result.success !== true) {
+      if (typeof result.message === 'string' && /activat|confirm your email/i.test(result.message)) {
+        setSubmitError('Email delivery is awaiting activation by the site owner.');
+        return;
+      }
+      if (result.success !== true && result.success !== 'true') {
         setSubmitError('The delivery service did not confirm this submission.');
         return;
       }
