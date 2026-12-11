@@ -448,6 +448,9 @@ function PortfolioApp() {
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const draftBody = `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`;
+  const emailDraft = `mailto:${PROFILE.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(draftBody)}`;
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [toast, setToast] = useState<{
     type: 'success' | 'error' | 'info';
@@ -580,33 +583,28 @@ function PortfolioApp() {
       return;
     }
 
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitError('');
 
     try {
-      if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.trim() !== '') {
-        const response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_ACCESS_KEY,
-            name: formData.name,
-            email: formData.email,
-            subject: formData.subject,
-            message: formData.message,
-            from_name: 'Portfolio Contact Form',
-          }),
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message);
-      } else {
-        // Fallback: Open sender's mail client directly with recipient & pre-filled content
-        const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-          formData.subject
-        )}&body=${encodeURIComponent(
-          `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-        )}`;
-        window.location.href = mailtoUrl;
-        setToast({ type: 'info', title: 'Finish in your email app', message: 'Send the prepared draft from your email app to complete your message.' });
+      const fields = new FormData(e.currentTarget);
+      fields.set('access_key', WEB3FORMS_ACCESS_KEY);
+      fields.set('from_name', 'Portfolio Contact Form');
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: fields,
+      });
+      if (!response.ok) {
+        setSubmitError(response.status === 403
+          ? 'The delivery service declined this submission.'
+          : 'The delivery service could not accept this message.');
+        return;
+      }
+      const result = await response.json();
+      if (result.success !== true) {
+        setSubmitError('The delivery service did not confirm this submission.');
         return;
       }
 
@@ -619,12 +617,7 @@ function PortfolioApp() {
           'Thank you for reaching out! Ravindu will get back to you shortly.',
       });
     } catch {
-      setToast({
-        type: 'error',
-        title: 'Delivery Notice',
-        message:
-          'Could not submit the form right now. Please email ravindunaveen123@gmail.com directly.',
-      });
+      setSubmitError('We could not confirm whether the delivery service received your message.');
     } finally {
       setIsSubmitting(false);
     }
@@ -1957,6 +1950,14 @@ function PortfolioApp() {
                     <Send className="w-4 h-4" />
                     <span>{isSubmitting ? 'Sending Message...' : 'Send Message'}</span>
                   </button>
+                  {submitError && (
+                    <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-slate-800">
+                      <p>{submitError} Your message is still here.</p>
+                      <a href={emailDraft} className="mt-2 inline-block font-semibold text-cyan-800 underline">
+                        Open this draft in your email app
+                      </a>
+                    </div>
+                  )}
                 </form>
               </div>
             </div>
